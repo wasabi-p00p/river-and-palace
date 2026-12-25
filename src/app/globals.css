@@ -1,0 +1,122 @@
+@import "tailwindcss";
+
+:root {
+  --paper: #F6F1E5;
+  --paper-elevated: #FBF8F1;
+  --scroll: #ECE3D0;
+  --scroll-deep: #E2D5BC;
+  --ink: #1D242B;
+  --ink-muted: #555E66;
+  --ink-soft: #7B8187;
+  --cinnabar: #B62E26;
+  --cinnabar-deep: #8F1F19;
+  --cinnabar-soft: #F7E4E1;
+  --celadon: #2F6F5E;
+  --celadon-deep: #215245;
+  --celadon-soft: #E3F0EB;
+  --gold: #C1913B;
+  --gold-soft: #F5EBD6;
+  --border-warm: #D9CEBA;
+  --border-strong: #C4B497;
+  --cedar-light: #E7CCA2;
+  --cedar-mid: #D8B580;
+  --cedar-dark: #C3985E;
+  --walnut: #3B281B;
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-paper-elevated: var(--paper-elevated);
+  --color-scroll: var(--scroll);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-cinnabar: var(--cinnabar);
+  --color-celadon: var(--celadon);
+  --color-gold: var(--gold);
+  --color-border-warm: var(--border-warm);
+  --font-serif: var(--font-display), var(--font-hanzi), Georgia, serif;
+  --font-sans: var(--font-body), -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: var(--font-code), ui-monospace, monospace;
+}
+
+html {
+  background-color: var(--paper);
+  color: var(--ink);
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--paper);
+  background-image:
+    radial-gradient(ellipse 80% 50% at 50% -10%, rgba(193, 145, 59, 0.08), transparent 65%),
+    radial-gradient(ellipse 60% 40% at 95% 20%, rgba(47, 111, 94, 0.05), transparent 60%),
+    radial-gradient(ellipse 50% 40% at 5% 80%, rgba(182, 46, 38, 0.04), transparent 60%);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Subtle rice paper texture overlay */
+.paper-grain {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.032'/%3E%3C/svg%3E");
+}
+
+/* Warm parchment elevation cards */
+.scroll-card {
+  background: linear-gradient(180deg, rgba(251, 248, 241, 0.96) 0%, rgba(244, 237, 223, 0.94) 100%);
+  border: 1px solid var(--border-warm);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.75) inset,
+    0 10px 30px -16px rgba(59, 40, 27, 0.16),
+    0 2px 6px -2px rgba(59, 40, 27, 0.08);
+}
+
+/* Traditional Chinese Vermilion Seal Stamp */
+.vermilion-seal {
+  background: linear-gradient(145deg, #C4362D 0%, #A3241D 100%);
+  color: #FBF6EC;
+  border: 1.5px solid rgba(251, 246, 236, 0.35);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.2) inset,
+    0 3px 10px -2px rgba(143, 31, 25, 0.42);
+}
+
+/* Subtle horizontal ink brush divider */
+.ink-divider {
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(196, 180, 151, 0.75) 18%,
+    rgba(196, 180, 151, 0.75) 82%,
+    transparent 100%
+  );
+}
+
+/* Editorial serif numerals and headings */
+.font-editorial {
+  font-family: var(--font-serif);
+  letter-spacing: -0.015em;
+}
+
+.font-hanzi {
+  font-family: var(--font-hanzi), "Songti SC", "STSong", "Noto Serif CJK SC", serif;
+}
+
+/* Clean custom scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: rgba(236, 227, 208, 0.5);
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(168, 149, 118, 0.55);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(138, 118, 88, 0.75);
+}
