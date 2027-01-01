@@ -6,8 +6,12 @@ export type IllustrationScene =
   | 'hero-river-palace'
   | 'palace-courtyard'
   | 'river-soldiers'
-  | 'cavalry-chariot'
-  | 'cannon-artillery';
+  | 'homeland-elephants'
+  | 'iron-chariot'
+  | 'swift-steed'
+  | 'cannon-artillery'
+  | 'first-checkmate'
+  | 'royal-skirmish';
 
 interface StoryIllustrationProps {
   scene: IllustrationScene;
@@ -27,10 +31,18 @@ export function StoryIllustration({ scene, className = '' }: StoryIllustrationPr
       return <PalaceCourtyardSVG className={className} />;
     case 'river-soldiers':
       return <RiverSoldiersSVG className={className} />;
-    case 'cavalry-chariot':
-      return <CavalryChariotSVG className={className} />;
+    case 'homeland-elephants':
+      return <HomelandElephantsSVG className={className} />;
+    case 'iron-chariot':
+      return <IronChariotSVG className={className} />;
+    case 'swift-steed':
+      return <SwiftSteedSVG className={className} />;
     case 'cannon-artillery':
       return <CannonArtillerySVG className={className} />;
+    case 'first-checkmate':
+      return <FirstCheckmateSVG className={className} />;
+    case 'royal-skirmish':
+      return <RoyalSkirmishSVG className={className} />;
   }
 }
 
@@ -287,7 +299,7 @@ function RiverSoldiersSVG({ className }: { className: string }) {
   );
 }
 
-function CavalryChariotSVG({ className }: { className: string }) {
+function HomelandElephantsSVG({ className }: { className: string }) {
   return (
     <svg
       viewBox="0 0 640 320"
@@ -295,38 +307,248 @@ function CavalryChariotSVG({ className }: { className: string }) {
       className={`w-full h-full block ${className}`}
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
-      aria-label="War steed, iron chariot, and homeland elephant along an ancient cedar road"
+      aria-label="Two noble ceremonial homeland elephants patrolling celadon riverside meadows beside the Chu River"
     >
-      <rect width="640" height="320" fill="#F6F1E5" />
-      {/* Ink mountain wash */}
-      <path d="M0 198 Q180 86 355 154 T640 120 L640 245 L0 245 Z" fill="#26313A" opacity="0.22" />
-      {/* Warm golden sun disc */}
-      <circle cx="496" cy="94" r="38" fill="#C1913B" opacity="0.22" />
-      {/* Stone avenue */}
-      <path d="M0 248 L640 226 L640 320 L0 320 Z" fill="#DFC9A4" opacity="0.65" />
-      {/* Stylized spoked Chariot wheel on left */}
-      <g transform="translate(132, 186)" stroke="#3B281B" strokeWidth="4">
-        <circle cx="0" cy="48" r="38" fill="#E8D3AE" />
-        <circle cx="0" cy="48" r="10" fill="#B62E26" stroke="none" />
-        <line x1="-38" y1="48" x2="38" y2="48" strokeWidth="2.5" />
-        <line x1="0" y1="10" x2="0" y2="86" strokeWidth="2.5" />
-        <line x1="-27" y1="21" x2="27" y2="75" strokeWidth="2.5" />
-        <line x1="27" y1="21" x2="-27" y2="75" strokeWidth="2.5" />
-        <path d="M-46 18 L52 18 L36 -16 L-34 -16 Z" fill="#8F1F19" stroke="#1D242B" strokeWidth="3" />
+      <defs>
+        <linearGradient id="eleSky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#F6F1E5" />
+          <stop offset="100%" stopColor="#EBE2CE" />
+        </linearGradient>
+        <linearGradient id="eleRiver" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stopColor="#2F6F5E" stopOpacity="0.18" />
+          <stop offset="50%" stopColor="#2F6F5E" stopOpacity="0.34" />
+          <stop offset="100%" stopColor="#2F6F5E" stopOpacity="0.18" />
+        </linearGradient>
+      </defs>
+      <rect width="640" height="320" fill="url(#eleSky)" />
+
+      {/* Subtle golden 田 (2x2 field) diagonal geometry motif in background */}
+      <g stroke="#C1913B" strokeOpacity="0.22" strokeWidth="1.4">
+        <rect x="210" y="34" width="220" height="120" />
+        <line x1="210" y1="34" x2="430" y2="154" strokeDasharray="5 5" />
+        <line x1="430" y1="34" x2="210" y2="154" strokeDasharray="5 5" />
+        <circle cx="320" cy="94" r="5" fill="#C1913B" fillOpacity="0.35" />
       </g>
-      {/* Expressive leaping ink Steed center-right */}
-      <g transform="translate(310, 128)" fill="#1D242B">
-        <path d="M32 68 Q68 38 118 46 Q146 28 168 32 Q154 52 142 64 Q166 86 184 114 L168 120 Q144 96 120 84 Q92 94 58 96 L28 124 L14 116 L40 84 Q12 80 0 64 Q18 62 32 68 Z" />
-        {/* Crimson saddle cloth */}
-        <path d="M74 48 L108 50 L102 74 L68 70 Z" fill="#B62E26" />
-        {/* Golden leaping trail */}
+
+      {/* Distant Chu River boundary elephants never cross */}
+      <path d="M0 158 Q180 144 350 160 T640 150 L640 206 Q450 218 240 202 T0 210 Z" fill="url(#eleRiver)" />
+      <g stroke="#2F6F5E" strokeOpacity="0.4" strokeWidth="1.4" strokeLinecap="round">
+        <path d="M70 176 Q135 170 205 176" />
+        <path d="M375 184 Q455 178 535 184" />
+      </g>
+
+      {/* Lush southern homeland meadow hills */}
+      <path d="M0 206 Q165 176 340 206 Q490 226 640 198 L640 320 L0 320 Z" fill="#D5C6A8" opacity="0.72" />
+      <path d="M0 246 Q210 220 430 248 T640 236 L640 320 L0 320 Z" fill="#C5B38F" opacity="0.6" />
+
+      {/* Graceful willow branches framing top-left */}
+      <g stroke="#2F6F5E" strokeOpacity="0.52" strokeWidth="2" strokeLinecap="round">
+        <path d="M-8 24 Q64 40 94 118" />
+        <path d="M22 10 Q86 38 118 104" />
+        <path d="M58 2 Q112 36 142 88" />
+      </g>
+
+      {/* Ceremonial Elephant 1 (foreground left, facing right toward river) */}
+      <g transform="translate(132, 138)">
+        {/* Shadow */}
+        <ellipse cx="78" cy="116" rx="68" ry="12" fill="#3B281B" opacity="0.16" />
+        {/* Legs */}
+        <rect x="34" y="70" width="18" height="44" rx="7" fill="#38444D" />
+        <rect x="64" y="74" width="18" height="40" rx="7" fill="#2A343B" />
+        <rect x="94" y="70" width="18" height="44" rx="7" fill="#38444D" />
+        {/* Rounded noble body */}
+        <path d="M22 68 Q20 20 74 20 Q124 20 132 54 Q138 78 122 86 L28 86 Z" fill="#3F4D57" />
+        {/* Tail */}
+        <path d="M22 52 Q8 64 12 80" stroke="#2A343B" strokeWidth="3.5" strokeLinecap="round" />
+        {/* Head & graceful raised trunk */}
+        <circle cx="132" cy="48" r="24" fill="#3F4D57" />
         <path
-          d="M-24 118 Q48 76 106 104"
-          stroke="#C1913B"
-          strokeWidth="2.5"
-          strokeDasharray="6 6"
-          fill="none"
+          d="M150 52 Q172 60 168 84 Q165 96 154 92"
+          stroke="#3F4D57"
+          strokeWidth="12"
+          strokeLinecap="round"
         />
+        {/* Ivory tusk */}
+        <path d="M144 62 Q160 72 174 64" stroke="#FBF8F1" strokeWidth="4.5" strokeLinecap="round" />
+        {/* Large expressive ear */}
+        <ellipse cx="116" cy="48" rx="14" ry="20" fill="#2E3A42" />
+        <circle cx="138" cy="44" r="2.5" fill="#FBF8F1" />
+        {/* Cinnabar & gold royal saddle cloth */}
+        <path d="M46 22 Q78 18 106 24 L100 66 L52 66 Z" fill="#B62E26" />
+        <path d="M52 62 L100 62" stroke="#E8C273" strokeWidth="3.5" />
+        <circle cx="76" cy="42" r="8" fill="#E8C273" opacity="0.88" />
+      </g>
+
+      {/* Ceremonial Elephant 2 (companion slightly further back right) */}
+      <g transform="translate(378, 152) scale(0.82)">
+        <ellipse cx="78" cy="116" rx="64" ry="11" fill="#3B281B" opacity="0.14" />
+        <rect x="34" y="70" width="18" height="44" rx="7" fill="#38444D" />
+        <rect x="64" y="74" width="18" height="40" rx="7" fill="#2A343B" />
+        <rect x="94" y="70" width="18" height="44" rx="7" fill="#38444D" />
+        <path d="M22 68 Q20 20 74 20 Q124 20 132 54 Q138 78 122 86 L28 86 Z" fill="#4A5963" />
+        <circle cx="32" cy="48" r="23" fill="#4A5963" />
+        <path
+          d="M14 52 Q-8 60 -4 84 Q-1 96 10 92"
+          stroke="#4A5963"
+          strokeWidth="12"
+          strokeLinecap="round"
+        />
+        <path d="M20 62 Q4 72 -10 64" stroke="#FBF8F1" strokeWidth="4.5" strokeLinecap="round" />
+        <ellipse cx="48" cy="48" rx="13" ry="19" fill="#324049" />
+        <circle cx="26" cy="44" r="2.5" fill="#FBF8F1" />
+        <path d="M56 22 Q86 18 114 24 L108 66 L62 66 Z" fill="#2F6F5E" />
+        <path d="M62 62 L108 62" stroke="#E8C273" strokeWidth="3.5" />
+      </g>
+    </svg>
+  );
+}
+
+function IronChariotSVG({ className }: { className: string }) {
+  return (
+    <svg
+      viewBox="0 0 640 320"
+      preserveAspectRatio="xMidYMid slice"
+      className={`w-full h-full block ${className}`}
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-label="Armored iron war chariot thundering straight down an open royal highway"
+    >
+      <defs>
+        <linearGradient id="charSky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#F6F1E5" />
+          <stop offset="100%" stopColor="#E6D7BC" />
+        </linearGradient>
+      </defs>
+      <rect width="640" height="320" fill="url(#charSky)" />
+
+      {/* Dramatic ink mountain cliffs framing an open straight canyon highway */}
+      <path d="M0 198 L140 94 L245 190 L0 218 Z" fill="#26313A" opacity="0.34" />
+      <path d="M640 188 L495 82 L390 190 L640 215 Z" fill="#26313A" opacity="0.34" />
+      <circle cx="320" cy="96" r="34" fill="#B62E26" opacity="0.18" />
+
+      {/* Grand straight perspective highway (evoking the Chariot's unstoppable straight files) */}
+      <path d="M276 184 L364 184 L620 320 L20 320 Z" fill="#DFC9A3" opacity="0.82" />
+      <g stroke="#8F6739" strokeOpacity="0.38" strokeWidth="1.6">
+        <line x1="320" y1="184" x2="320" y2="320" strokeDasharray="10 8" />
+        <line x1="276" y1="184" x2="20" y2="320" />
+        <line x1="364" y1="184" x2="620" y2="320" />
+      </g>
+
+      {/* Speed wind strokes behind chariot */}
+      <g stroke="#B62E26" strokeOpacity="0.4" strokeWidth="2.2" strokeLinecap="round">
+        <line x1="68" y1="192" x2="176" y2="192" />
+        <line x1="94" y1="214" x2="168" y2="214" />
+        <line x1="56" y1="236" x2="148" y2="236" />
+      </g>
+
+      {/* Commanding Iron War Chariot */}
+      <g transform="translate(210, 114)">
+        {/* Shadow */}
+        <ellipse cx="122" cy="156" rx="112" ry="14" fill="#2A1B0F" opacity="0.22" />
+        {/* Fluttering imperial cinnabar banner */}
+        <line x1="56" y1="10" x2="56" y2="96" stroke="#1D242B" strokeWidth="4" />
+        <path d="M56 12 Q110 22 146 8 Q128 32 142 50 Q98 40 56 48 Z" fill="#B62E26" />
+        <path d="M56 26 Q100 30 132 24" stroke="#E8C273" strokeWidth="2" />
+
+        {/* Armored cedar & crimson chariot carriage */}
+        <path d="M36 96 L186 96 L172 48 L52 48 Z" fill="#8F1F19" stroke="#1D242B" strokeWidth="3.5" />
+        <path d="M22 96 L216 96 L206 114 L32 114 Z" fill="#3B281B" />
+        {/* Bronze shield crest */}
+        <rect x="88" y="60" width="46" height="24" rx="4" fill="#C1913B" stroke="#3B281B" strokeWidth="2.2" />
+        {/* Forward bronze ram shaft */}
+        <path d="M188 102 L262 84 L268 94 L190 112 Z" fill="#1D242B" />
+        <circle cx="264" cy="88" r="6" fill="#C1913B" />
+
+        {/* Rear Spoked Iron Wheel */}
+        <g transform="translate(76, 116)" stroke="#1D242B" strokeWidth="4.5">
+          <circle cx="0" cy="0" r="38" fill="#E8D3AE" />
+          <circle cx="0" cy="0" r="32" fill="none" stroke="#8F6739" strokeWidth="1.5" />
+          <line x1="-36" y1="0" x2="36" y2="0" strokeWidth="2.8" />
+          <line x1="0" y1="-36" x2="0" y2="36" strokeWidth="2.8" />
+          <line x1="-25" y1="-25" x2="25" y2="25" strokeWidth="2.8" />
+          <line x1="25" y1="-25" x2="-25" y2="25" strokeWidth="2.8" />
+          <circle cx="0" cy="0" r="10" fill="#B62E26" stroke="#1D242B" strokeWidth="2.5" />
+        </g>
+
+        {/* Front Spoked Iron Wheel */}
+        <g transform="translate(174, 116)" stroke="#1D242B" strokeWidth="4.5">
+          <circle cx="0" cy="0" r="38" fill="#E8D3AE" />
+          <circle cx="0" cy="0" r="32" fill="none" stroke="#8F6739" strokeWidth="1.5" />
+          <line x1="-36" y1="0" x2="36" y2="0" strokeWidth="2.8" />
+          <line x1="0" y1="-36" x2="0" y2="36" strokeWidth="2.8" />
+          <line x1="-25" y1="-25" x2="25" y2="25" strokeWidth="2.8" />
+          <line x1="25" y1="-25" x2="-25" y2="25" strokeWidth="2.8" />
+          <circle cx="0" cy="0" r="10" fill="#B62E26" stroke="#1D242B" strokeWidth="2.5" />
+        </g>
+      </g>
+    </svg>
+  );
+}
+
+function SwiftSteedSVG({ className }: { className: string }) {
+  return (
+    <svg
+      viewBox="0 0 640 320"
+      preserveAspectRatio="xMidYMid slice"
+      className={`w-full h-full block ${className}`}
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-label="Spirited dark-ink war steed leaping in a golden L-arc across a misty mountain pass"
+    >
+      <defs>
+        <linearGradient id="steedSky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#F6F1E5" />
+          <stop offset="100%" stopColor="#ECE1CC" />
+        </linearGradient>
+      </defs>
+      <rect width="640" height="320" fill="url(#steedSky)" />
+
+      {/* Misty sunrise mountain ridge */}
+      <circle cx="508" cy="84" r="42" fill="#E2B259" opacity="0.28" />
+      <path d="M0 206 Q140 120 290 166 T640 116 L640 250 L0 250 Z" fill="#2B3741" opacity="0.24" />
+      <path d="M0 242 Q200 208 420 236 T640 218 L640 320 L0 320 Z" fill="#D5C2A1" opacity="0.72" />
+
+      {/* Golden "Step-Then-Leap" trajectory showing the Horse's signature geometry */}
+      <path
+        d="M116 254 L236 254 Q306 168 418 112"
+        stroke="#C1913B"
+        strokeWidth="3.5"
+        strokeDasharray="8 6"
+        strokeLinecap="round"
+      />
+      <circle cx="116" cy="254" r="6" fill="#C1913B" />
+      {/* Orthogonal first-step pivot stone (where a blocker would hobble the leg!) */}
+      <ellipse cx="236" cy="256" rx="26" ry="10" fill="#2F6F5E" opacity="0.34" />
+      <circle cx="236" cy="254" r="7" fill="#2F6F5E" stroke="#FBF8F1" strokeWidth="2" />
+      <circle cx="418" cy="112" r="7" fill="#B62E26" stroke="#FBF8F1" strokeWidth="2" />
+
+      {/* Expressive Leaping War Steed in Sumi-e Brushwork */}
+      <g transform="translate(226, 86)">
+        {/* Flowing tail */}
+        <path
+          d="M46 84 Q12 78 -4 102 Q18 98 38 98 Z"
+          fill="#1D242B"
+          opacity="0.88"
+        />
+        {/* Dynamic arched body & raised forelegs */}
+        <path
+          d="M44 82 Q82 46 138 56 Q168 34 196 32 Q212 36 218 46 Q204 54 188 58 Q178 66 172 78 Q196 96 220 122 L204 130 Q176 106 150 94 Q118 104 82 104 L46 144 L28 134 L62 96 Q44 92 44 82 Z"
+          fill="#1D242B"
+        />
+        {/* Secondary hind leg & foreleg */}
+        <path d="M78 102 L68 150 L54 146 L66 98 Z" fill="#2C3741" />
+        <path d="M156 88 L186 128 L174 134 L144 92 Z" fill="#2C3741" />
+        {/* Flowing mane */}
+        <path
+          d="M142 54 Q158 34 184 26 Q170 42 154 56 Z"
+          fill="#37434D"
+        />
+        {/* Cinnabar & antique-gold saddle blanket */}
+        <path d="M88 56 L132 60 L124 88 L82 82 Z" fill="#B62E26" />
+        <path d="M84 78 L124 83" stroke="#E8C273" strokeWidth="3" />
+        {/* Bridle accent */}
+        <circle cx="196" cy="40" r="2.2" fill="#FBF8F1" />
+        <path d="M188 50 L152 62" stroke="#C1913B" strokeWidth="2" />
       </g>
     </svg>
   );
@@ -371,6 +593,123 @@ function CannonArtillerySVG({ className }: { className: string }) {
         <circle cx="18" cy="18" r="24" fill="#B62E26" opacity="0.16" />
         <circle cx="18" cy="18" r="12" fill="#B62E26" />
         <circle cx="18" cy="18" r="5" fill="#F8E2A8" />
+      </g>
+    </svg>
+  );
+}
+
+function FirstCheckmateSVG({ className }: { className: string }) {
+  return (
+    <svg
+      viewBox="0 0 640 320"
+      preserveAspectRatio="xMidYMid slice"
+      className={`w-full h-full block ${className}`}
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-label="Twin crimson victory banners and converging chariot lines closing the checkmate net around the northern palace"
+    >
+      <defs>
+        <linearGradient id="mateSky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#F5ECD9" />
+          <stop offset="100%" stopColor="#E6D2B2" />
+        </linearGradient>
+        <radialGradient id="mateSun" cx="50%" cy="42%" r="42%">
+          <stop offset="0%" stopColor="#B62E26" stopOpacity="0.28" />
+          <stop offset="60%" stopColor="#C1913B" stopOpacity="0.12" />
+          <stop offset="100%" stopColor="#F5ECD9" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+      <rect width="640" height="320" fill="url(#mateSky)" />
+      <rect width="640" height="320" fill="url(#mateSun)" />
+
+      {/* Dramatic crimson victory sun disc */}
+      <circle cx="320" cy="134" r="68" fill="#B62E26" opacity="0.18" />
+      <circle cx="320" cy="134" r="48" fill="#B62E26" opacity="0.24" />
+
+      {/* Twin converging Double-Chariot Ladder lines sealing the top two ranks */}
+      <g stroke="#B62E26" strokeWidth="3" strokeDasharray="8 6" opacity="0.72">
+        <line x1="40" y1="108" x2="600" y2="108" />
+        <line x1="40" y1="158" x2="600" y2="158" />
+      </g>
+      {/* Vertical Imperial Staredown golden beam */}
+      <line x1="320" y1="42" x2="320" y2="290" stroke="#C1913B" strokeWidth="2.5" strokeDasharray="5 5" opacity="0.58" />
+
+      {/* Northern Throne Pavilion surrounded by the checkmate net */}
+      <g transform="translate(214, 126)">
+        <rect x="44" y="64" width="124" height="58" fill="#1D242B" />
+        <rect x="92" y="82" width="28" height="40" rx="14" fill="#E8B95B" opacity="0.82" />
+        <path d="M8 68 Q106 30 204 68 Q106 54 8 68 Z" fill="#1D242B" />
+        <path d="M36 44 Q106 16 176 44 Q106 34 36 44 Z" fill="#2A353F" />
+        <circle cx="106" cy="20" r="5" fill="#C1913B" />
+      </g>
+
+      {/* Left & Right flanking crimson victory banners closing in */}
+      <g>
+        <line x1="126" y1="74" x2="126" y2="254" stroke="#1D242B" strokeWidth="4" />
+        <path d="M126 78 L184 96 L126 118 Z" fill="#B62E26" />
+        <line x1="514" y1="74" x2="514" y2="254" stroke="#1D242B" strokeWidth="4" />
+        <path d="M514 78 L456 96 L514 118 Z" fill="#B62E26" />
+      </g>
+
+      {/* Stone palace terrace floor */}
+      <path d="M0 248 L640 248 L640 320 L0 320 Z" fill="#2C241E" opacity="0.88" />
+      <path d="M120 248 L520 248 L560 320 L80 320 Z" fill="#3D3127" />
+    </svg>
+  );
+}
+
+function RoyalSkirmishSVG({ className }: { className: string }) {
+  return (
+    <svg
+      viewBox="0 0 640 320"
+      preserveAspectRatio="xMidYMid slice"
+      className={`w-full h-full block ${className}`}
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-label="Opposing crimson and jade banners facing each other across the misty Chu River at dawn"
+    >
+      <rect width="640" height="320" fill="#F6F1E5" />
+      {/* Dawn mountains */}
+      <path d="M0 154 Q165 76 320 124 T640 88 L640 198 L0 198 Z" fill="#2B3741" opacity="0.28" />
+      {/* Misty river dividing the two royal camps */}
+      <rect x="0" y="168" width="640" height="66" fill="#2F6F5E" opacity="0.22" />
+      <g stroke="#2F6F5E" strokeOpacity="0.42" strokeWidth="1.4" strokeLinecap="round">
+        <path d="M88 196 Q165 190 240 196" />
+        <path d="M388 212 Q470 206 555 212" />
+      </g>
+
+      {/* Left Bank — Red Kingdom Banners */}
+      <path d="M0 218 Q130 198 258 232 L258 320 L0 320 Z" fill="#2C211D" opacity="0.9" />
+      {[
+        { x: 66, y: 126 },
+        { x: 126, y: 112 },
+        { x: 186, y: 134 },
+      ].map((b, i) => (
+        <g key={`red-b-${i}`}>
+          <line x1={b.x} y1={b.y} x2={b.x} y2={b.y + 110} stroke="#1D242B" strokeWidth="3" />
+          <path d={`M ${b.x} ${b.y + 4} L ${b.x + 42} ${b.y + 16} L ${b.x} ${b.y + 30} Z`} fill="#B62E26" />
+        </g>
+      ))}
+
+      {/* Right Bank — Black/Jade Kingdom Banners */}
+      <path d="M640 218 Q510 198 382 232 L382 320 L640 320 Z" fill="#1D242B" opacity="0.9" />
+      {[
+        { x: 454, y: 134 },
+        { x: 514, y: 112 },
+        { x: 574, y: 126 },
+      ].map((b, i) => (
+        <g key={`blk-b-${i}`}>
+          <line x1={b.x} y1={b.y} x2={b.x} y2={b.y + 110} stroke="#1D242B" strokeWidth="3" />
+          <path d={`M ${b.x} ${b.y + 4} L ${b.x - 42} ${b.y + 16} L ${b.x} ${b.y + 30} Z`} fill="#2F6F5E" />
+        </g>
+      ))}
+
+      {/* Central crossed golden emblem over the Chu River */}
+      <g transform="translate(320, 148)">
+        <circle cx="0" cy="0" r="30" fill="#FBF8F1" stroke="#C1913B" strokeWidth="2.5" opacity="0.92" />
+        <line x1="-14" y1="-14" x2="14" y2="14" stroke="#B62E26" strokeWidth="3" strokeLinecap="round" />
+        <line x1="14" y1="-14" x2="-14" y2="14" stroke="#1D242B" strokeWidth="3" strokeLinecap="round" />
+        <circle cx="0" cy="0" r="4.5" fill="#C1913B" />
       </g>
     </svg>
   );

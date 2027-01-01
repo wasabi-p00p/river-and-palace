@@ -72,23 +72,25 @@ export const STORY_CHAPTERS: StoryChapter[] = [
     storyBeats: [
       'A homeland Soldier marches with quiet resolve: one step straight forward, never turning back in retreat. Before crossing the river, he cannot even glance sideways.',
       'Yet the moment a Soldier leaps across the Chu River into enemy territory, his banner catches the northern wind! He awakens new sideways strength—still never retreating, but now able to march left, right, or straight ahead.',
+      'One royal secret before you charge: in Xiangqi, the two opposing Generals may NEVER look directly at each other down an empty column! Right now your center Soldier is the only shield standing between them—so move your Red General one step to the side inside the Palace first to free your Soldier to sweep side to side across the river.',
     ],
     ruleTakeaway:
-      'Soldiers move 1 step forward before the river, and 1 step forward OR sideways after crossing. They never retreat.',
+      'Soldiers move 1 step forward before the river, and 1 step forward OR sideways after crossing (never retreating). And because the two Generals can never face each other on an open file, step your General aside first whenever your Soldier is the only piece between them!',
     westernChessBridge:
       'Unlike Chess Pawns, Xiangqi Soldiers capture the exact same way they move (straight or sideways—never diagonally) and never promote.',
     miniGameTitle: 'River Crossing Skirmish',
     miniGameGoal:
-      'Cross the Chu River with your Soldier (notice the jade badge appear!) and capture BOTH Black enemy scouts.',
+      '1) First, step your Red General 1 point sideways inside the Palace so the Generals aren’t looking at each other. 2) Cross the Chu River with your Soldier (notice the jade badge appear!) and march side-to-side to capture BOTH Black scouts.',
     fen: '4k4/9/9/9/2p3p2/4P4/9/9/9/4K4 w - - 0 1',
     objective: 'capture_all_black',
     targetSquares: [
       { row: 4, col: 2 },
       { row: 4, col: 6 },
     ],
+    arrows: [{ from: { row: 9, col: 4 }, to: { row: 9, col: 3 }, color: 'gold' }],
     ignoreTurn: true,
     completionPraise:
-      'Look how unstoppable a river-crossed Soldier becomes! Try attempting a backward step sometime—the board will remind you that Soldiers never retreat.',
+      'Well done! By stepping your General aside to prevent the Generals from facing each other, your river-crossed Soldier was free to sweep side-to-side and clear both scouts.',
   },
   {
     id: 'ch-3-palace-royals',
@@ -123,7 +125,7 @@ export const STORY_CHAPTERS: StoryChapter[] = [
     title: 'The Homeland Elephants',
     hanziSubtitle: '飞象护河 · Guardians of the South',
     featuredPiece: 'elephant',
-    illustration: 'cavalry-chariot',
+    illustration: 'homeland-elephants',
     recommendedSkin: 'story',
     storyBeats: [
       'Two noble ceremonial Elephants patrol the homeland meadows. They stride gracefully two steps diagonally in a single sweep (tracing the Chinese character 田, a field).',
@@ -152,7 +154,7 @@ export const STORY_CHAPTERS: StoryChapter[] = [
     title: 'The Iron Chariot',
     hanziSubtitle: '一车十子寒 · Ruler of Open Roads',
     featuredPiece: 'chariot',
-    illustration: 'cavalry-chariot',
+    illustration: 'iron-chariot',
     recommendedSkin: 'hybrid',
     storyBeats: [
       'Hear the rumble of cedar wheels! The Iron Chariot (俥 / 車) is the single mightiest warrior on the board—worth nearly two Horses or Cannons combined.',
@@ -177,7 +179,7 @@ export const STORY_CHAPTERS: StoryChapter[] = [
     title: 'The Swift Steed',
     hanziSubtitle: '八面威风 · The Horse & Its Hobbled Leg',
     featuredPiece: 'horse',
-    illustration: 'cavalry-chariot',
+    illustration: 'swift-steed',
     recommendedSkin: 'hybrid',
     storyBeats: [
       'The Swift Steed (傌 / 馬) moves in two graceful beats: first one step straight forward (or sideways), then one step diagonally outward—reaching up to eight surrounding points.',
@@ -235,7 +237,7 @@ export const STORY_CHAPTERS: StoryChapter[] = [
     title: 'Check & Your First Checkmate',
     hanziSubtitle: '绝杀妙手 · Closing the Palace Net',
     featuredPiece: 'chariot',
-    illustration: 'palace-courtyard',
+    illustration: 'first-checkmate',
     recommendedSkin: 'hybrid',
     storyBeats: [
       'Victory comes when the enemy General is trapped with no legal escape—either in Checkmate or in Stalemate (in Xiangqi, leaving your opponent with zero legal moves ALSO wins the game!).',
@@ -259,7 +261,7 @@ export const STORY_CHAPTERS: StoryChapter[] = [
     title: 'First Royal Skirmish',
     hanziSubtitle: '初试锋芒 · Across the Chu River',
     featuredPiece: 'cannon',
-    illustration: 'hero-river-palace',
+    illustration: 'royal-skirmish',
     recommendedSkin: 'hybrid',
     storyBeats: [
       'You now know every piece, the Chu River, the Nine-Point Palace, Horse-leg blocking, Cannon mounts, and the Imperial Staredown. Your apprenticeship is nearly complete!',

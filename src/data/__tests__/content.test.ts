@@ -34,7 +34,7 @@ describe('Curated Content Verification (Puzzles, Story Chapters, Strategy Lesson
     expect(failures).toEqual([]);
   });
 
-  it('has 9 valid Story Mode chapters with legal starting FENs', () => {
+  it('has 9 valid Story Mode chapters with legal starting FENs and unique chapter illustrations', () => {
     expect(STORY_CHAPTERS.length).toBe(9);
     const failures: string[] = [];
     for (const ch of STORY_CHAPTERS) {
@@ -44,6 +44,8 @@ describe('Curated Content Verification (Puzzles, Story Chapters, Strategy Lesson
       }
     }
     expect(failures).toEqual([]);
+    const uniqueIllustrations = new Set(STORY_CHAPTERS.map((c) => c.illustration));
+    expect(uniqueIllustrations.size).toBe(STORY_CHAPTERS.length);
   });
 
   it('has 6 Strategy Hall lessons where every interactive expected move is legal', () => {

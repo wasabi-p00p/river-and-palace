@@ -20,11 +20,17 @@ import { StoryIllustration } from '@/components/art/StoryIllustrations';
 import { XiangqiBoard } from '@/components/board/XiangqiBoard';
 import { PieceToken } from '@/components/board/PieceToken';
 import { useAppProgress } from '@/components/providers/AppProvider';
-import { applyIccsMove, applyMove, parseFen, squaresEqual } from '@/lib/xiangqi/engine';
+import {
+  applyIccsMove,
+  applyMove,
+  boardToFen,
+  findGeneral,
+  parseFen,
+  squaresEqual,
+} from '@/lib/xiangqi/engine';
 import { GameState, IllegalMoveDiagnostic, Move, Square } from '@/lib/xiangqi/types';
 import { tabletopAudio } from '@/lib/audio';
 import { useEngineWorker } from '@/lib/engine/useEngineWorker';
-import { boardToFen } from '@/lib/xiangqi/engine';
 
 function countNonGeneralBlackPieces(state: GameState): number {
   let count = 0;
@@ -65,6 +71,31 @@ export default function StoryModePage() {
     }
     return 0;
   }, [chapter.objective, gameState]);
+
+  // Chapter 2 live guidance: check whether Red General is still aligned with Black General on the center file
+  const ch2NeedsGeneralSidestep = useMemo(() => {
+    if (chapter.id !== 'ch-2-river-soldiers' || chapterWon) return false;
+    const redGen = findGeneral(gameState.board, 'red');
+    const blackGen = findGeneral(gameState.board, 'black');
+    return Boolean(redGen && blackGen && redGen.col === blackGen.col);
+  }, [chapter.id, chapterWon, gameState.board]);
+
+  const activeBoardArrows = useMemo(() => {
+    if (chapterWon) return [];
+    if (chapter.id === 'ch-2-river-soldiers') {
+      if (ch2NeedsGeneralSidestep) {
+        const redGen = findGeneral(gameState.board, 'red');
+        if (redGen) {
+          return [
+            { from: redGen, to: { row: redGen.row, col: redGen.col - 1 }, color: 'gold' as const },
+            { from: redGen, to: { row: redGen.row, col: redGen.col + 1 }, color: 'gold' as const },
+          ];
+        }
+      }
+      return [];
+    }
+    return lastMove ? [] : chapter.arrows;
+  }, [chapter.id, chapter.arrows, chapterWon, ch2NeedsGeneralSidestep, gameState.board, lastMove]);
 
   const handleReset = () => {
     setGameState(parseFen(chapter.fen));
@@ -304,6 +335,32 @@ export default function StoryModePage() {
 
             <p className="text-sm text-[#4D5257] leading-relaxed">{chapter.miniGameGoal}</p>
 
+            {/* Dynamic 2-Step Palace Guidance specifically for Chapter 2 */}
+            {chapter.id === 'ch-2-river-soldiers' && !chapterWon && (
+              <div
+                className={`rounded-xl border px-3.5 py-2.5 text-xs leading-relaxed ${
+                  ch2NeedsGeneralSidestep
+                    ? 'bg-[#FDF3E3] border-[#E0B36B] text-[#6B430C]'
+                    : 'bg-[#E3F0EB] border-[#96C7B5] text-[#1F5042]'
+                }`}
+              >
+                {ch2NeedsGeneralSidestep ? (
+                  <>
+                    <span className="font-bold">Step 1 of 2 — Move Your General Aside:</span>{' '}
+                    Because the two Generals cannot look directly at each other, slide your Red
+                    General 1 step left or right inside the Palace (follow the gold arrows) so your
+                    Soldier is free to move sideways across the river!
+                  </>
+                ) : (
+                  <>
+                    <span className="font-bold">Step 2 of 2 — Sweep Across the River!</span>{' '}
+                    Your Generals are no longer facing each other—now cross the Chu River and move
+                    your Soldier side-to-side to capture both Black scouts.
+                  </>
+                )}
+              </div>
+            )}
+
             {chapter.objective === 'capture_all_black' && !chapterWon && (
               <div className="text-xs font-semibold text-[#8A5F1B] bg-[#F5EBD6] border border-[#DFC797] rounded-lg px-3 py-1.5 inline-block">
                 Targets remaining: {remainingTargets}
@@ -408,7 +465,7 @@ export default function StoryModePage() {
               allowMissingGenerals={chapter.allowMissingGenerals}
               lastMove={lastMove}
               targetHighlights={chapterWon ? [] : chapter.targetSquares}
-              arrows={lastMove ? [] : chapter.arrows}
+              arrows={activeBoardArrows}
               onMove={handleBoardMove}
               onIllegalMove={(diag) => setDiagnostic(diag)}
             />
