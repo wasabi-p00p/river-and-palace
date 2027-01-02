@@ -11,8 +11,11 @@ import {
   Sparkles,
   Swords,
   Undo2,
+  Upload,
 } from 'lucide-react';
-import { XiangqiBoard } from '@/components/board/XiangqiBoard';
+import { BoardArrow, XiangqiBoard } from '@/components/board/XiangqiBoard';
+import { EvalBar } from '@/components/analysis/EvalBar';
+import { GrandmasterPanel } from '@/components/analysis/GrandmasterPanel';
 import { useAppProgress } from '@/components/providers/AppProvider';
 import { INITIAL_FEN } from '@/lib/xiangqi/constants';
 import {
@@ -25,6 +28,7 @@ import { Color, GameState, IllegalMoveDiagnostic, Move, Square } from '@/lib/xia
 import { BOT_PROFILES, BotDifficulty } from '@/lib/engine/ai';
 import { generateCoachInsight } from '@/lib/engine/coach';
 import { useEngineWorker } from '@/lib/engine/useEngineWorker';
+import { useGrandmasterAnalyzer } from '@/lib/engine/useGrandmasterAnalyzer';
 import { tabletopAudio } from '@/lib/audio';
 
 const DIFFICULTY_LIST: BotDifficulty[] = ['apprentice', 'scout', 'tactician', 'master'];
@@ -42,11 +46,50 @@ export default function PlayAIPage() {
   const [copiedFen, setCopiedFen] = useState(false);
   const [recordedGameOver, setRecordedGameOver] = useState(false);
 
+  // Grandmaster Fairy-Stockfish WASM Analyzer state
+  const [analyzerEnabled, setAnalyzerEnabled] = useState(true);
+  const [showEngineArrow, setShowEngineArrow] = useState(false);
+  const [selectedLineIdx, setSelectedLineIdx] = useState(0);
+  const [showFenImport, setShowFenImport] = useState(false);
+  const [fenDraft, setFenDraft] = useState('');
+  const [fenError, setFenError] = useState<string | null>(null);
+
   const gameState = history[history.length - 1];
   const lastMove: Move | null =
     gameState.moveHistory.length > 0
       ? gameState.moveHistory[gameState.moveHistory.length - 1]
       : null;
+
+  const currentFen = useMemo(
+    () =>
+      boardToFen(
+        gameState.board,
+        gameState.turn,
+        gameState.halfMoveClock,
+        gameState.fullMoveNumber
+      ),
+    [gameState]
+  );
+
+  const { analysis } = useGrandmasterAnalyzer({
+    enabled: analyzerEnabled,
+    fen: currentFen,
+    targetDepth: 14,
+    multiPv: 3,
+  });
+
+  // Reset selected line to top PV on new board position
+  useEffect(() => {
+    setSelectedLineIdx(0);
+  }, [currentFen]);
+
+  const engineArrows: BoardArrow[] = useMemo(() => {
+    if (!analyzerEnabled || !showEngineArrow || analysis.lines.length === 0) return [];
+    const chosen = analysis.lines[selectedLineIdx] ?? analysis.lines[0];
+    const firstMove = chosen?.pvMoves[0];
+    if (!firstMove) return [];
+    return [{ from: firstMove.from, to: firstMove.to, color: 'jade' }];
+  }, [analyzerEnabled, showEngineArrow, analysis.lines, selectedLineIdx]);
 
   const coachInsight = useMemo(
     () => generateCoachInsight(gameState, lastMove, playerColor),
@@ -82,15 +125,8 @@ export default function PlayAIPage() {
     if (gameState.turn === playerColor) return;
 
     let cancelled = false;
-    const fen = boardToFen(
-      gameState.board,
-      gameState.turn,
-      gameState.halfMoveClock,
-      gameState.fullMoveNumber
-    );
-
     const timer = setTimeout(async () => {
-      const res = await requestMove(fen, difficulty, 1100);
+      const res = await requestMove(currentFen, difficulty, 1100);
       if (cancelled || !res.bestMoveIccs) return;
       const applied = applyIccsMove(gameState, res.bestMoveIccs);
       if ('state' in applied) {
@@ -105,7 +141,7 @@ export default function PlayAIPage() {
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [gameState, playerColor, difficulty, requestMove, recordedGameOver, recordGameResult]);
+  }, [gameState, currentFen, playerColor, difficulty, requestMove, recordedGameOver, recordGameResult]);
 
   const handlePlayerMove = (from: Square, to: Square) => {
     if (gameState.status !== 'playing' || gameState.turn !== playerColor || thinking) {
@@ -125,7 +161,6 @@ export default function PlayAIPage() {
 
   const handleUndo = () => {
     if (thinking || history.length <= 1) return;
-    // Undo back to player's previous turn (2 plies if bot already replied)
     const stepsBack = gameState.turn === playerColor && history.length >= 3 ? 2 : 1;
     setHistory((prev) => prev.slice(0, Math.max(1, prev.length - stepsBack)));
     setDiagnostic(null);
@@ -133,15 +168,26 @@ export default function PlayAIPage() {
   };
 
   const handleCopyFen = () => {
-    const fen = boardToFen(
-      gameState.board,
-      gameState.turn,
-      gameState.halfMoveClock,
-      gameState.fullMoveNumber
-    );
-    navigator.clipboard?.writeText(fen).catch(() => {});
+    navigator.clipboard?.writeText(currentFen).catch(() => {});
     setCopiedFen(true);
     setTimeout(() => setCopiedFen(false), 1800);
+  };
+
+  const handleLoadFen = (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      const parsed = parseFen(fenDraft.trim());
+      setHistory([parsed]);
+      setPlayerColor(parsed.turn);
+      setFlipped(parsed.turn === 'black');
+      setDiagnostic(null);
+      setRecordedGameOver(false);
+      setFenError(null);
+      setShowFenImport(false);
+      setFenDraft('');
+    } catch (err) {
+      setFenError(err instanceof Error ? err.message : 'Invalid Xiangqi FEN string');
+    }
   };
 
   const bot = BOT_PROFILES[difficulty];
@@ -161,7 +207,7 @@ export default function PlayAIPage() {
         <div>
           <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.15em] text-[#B62E26]">
             <Swords className="w-4 h-4" />
-            <span>Skirmish Table · Local Web Worker Engine</span>
+            <span>Skirmish Table · Fairy-Stockfish WASM Analyzer</span>
           </div>
           <h1 className="font-editorial text-2xl sm:text-3xl font-semibold text-[#1D242B] mt-0.5">
             Play vs. {bot.name}{' '}
@@ -211,13 +257,13 @@ export default function PlayAIPage() {
       {/* Main Board + Controls Grid */}
       <div className="grid lg:grid-cols-12 gap-6 items-start">
         {/* LEFT: Opponent Selector + Live Coach */}
-        <div className="lg:col-span-4 space-y-4 order-2 lg:order-1">
+        <div className="lg:col-span-3 space-y-4 order-2 lg:order-1">
           {/* AI Opponent Cards */}
           <div className="scroll-card rounded-2xl p-4 space-y-2.5">
             <div className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#7A7469] px-1">
-              Select Opponent Personality
+              Opponent Personality
             </div>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-2 lg:grid-cols-1 gap-2">
               {DIFFICULTY_LIST.map((id) => {
                 const prof = BOT_PROFILES[id];
                 const active = id === difficulty;
@@ -226,27 +272,25 @@ export default function PlayAIPage() {
                     key={id}
                     type="button"
                     onClick={() => startNewGame(playerColor, id)}
-                    className={`text-left p-3 rounded-xl border transition-all cursor-pointer ${
+                    className={`text-left px-3 py-2.5 rounded-xl border transition-all cursor-pointer flex items-center justify-between gap-2 ${
                       active
                         ? 'bg-[#1D242B] text-[#FBF8F1] border-[#1D242B]'
                         : 'bg-[#FBF8F1] text-[#1D242B] border-[#E2D6C1] hover:bg-[#EFE6D4]'
                     }`}
                   >
-                    <div className="flex items-center justify-between gap-1">
-                      <span className="text-xs font-semibold truncate">{prof.name}</span>
-                    </div>
-                    <div
-                      className={`text-[11px] mt-0.5 ${
+                    <span className="text-xs font-semibold truncate">{prof.name}</span>
+                    <span
+                      className={`text-[10.5px] shrink-0 ${
                         active ? 'text-[#DFB96E]' : 'text-[#8A5F1B]'
                       }`}
                     >
-                      {prof.eloLabel}
-                    </div>
+                      {prof.eloLabel.split('·')[1]?.trim() ?? prof.eloLabel}
+                    </span>
                   </button>
                 );
               })}
             </div>
-            <p className="text-xs text-[#5A5E63] px-1 pt-1 leading-relaxed">
+            <p className="text-xs text-[#5A5E63] px-1 pt-0.5 leading-relaxed">
               {bot.tagline}
             </p>
           </div>
@@ -256,7 +300,7 @@ export default function PlayAIPage() {
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.14em] text-[#2F6F5E]">
                 <MessageSquareText className="w-4 h-4" />
-                <span>Live Tabletop Coach</span>
+                <span>Live Coach</span>
               </div>
               <button
                 type="button"
@@ -273,17 +317,15 @@ export default function PlayAIPage() {
 
             {progress.coachEnabled ? (
               <div className={`rounded-xl border p-3.5 space-y-1.5 ${coachToneStyle}`}>
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-bold">{coachInsight.headline}</span>
-                </div>
+                <div className="text-xs font-bold">{coachInsight.headline}</div>
                 <p className="text-xs leading-relaxed opacity-95">{coachInsight.body}</p>
                 <div className="pt-1 text-[11px] font-mono opacity-75">
-                  Eval: {coachInsight.advantageLabel}
+                  {coachInsight.advantageLabel}
                 </div>
               </div>
             ) : (
               <p className="text-xs text-[#6B675E] italic">
-                Coach commentary is paused for quiet classical study.
+                Coach commentary paused for quiet study.
               </p>
             )}
 
@@ -299,9 +341,9 @@ export default function PlayAIPage() {
           </div>
         </div>
 
-        {/* CENTER: Live Board */}
+        {/* CENTER: Eval Bar + Handcrafted Board */}
         <div className="lg:col-span-5 flex flex-col items-center order-1 lg:order-2">
-          <div className="w-full max-w-[540px]">
+          <div className="w-full max-w-[560px]">
             {/* Top Status Bar */}
             <div className="mb-2.5 px-2 flex items-center justify-between text-xs">
               <div className="flex items-center gap-2 font-semibold text-[#1D242B]">
@@ -327,20 +369,36 @@ export default function PlayAIPage() {
               )}
             </div>
 
-            <XiangqiBoard
-              gameState={gameState}
-              skin={skin}
-              interactive={
-                gameState.status === 'playing' &&
-                gameState.turn === playerColor &&
-                !thinking
-              }
-              flipped={flipped}
-              allowedSide={playerColor}
-              lastMove={lastMove}
-              onMove={handlePlayerMove}
-              onIllegalMove={(d) => setDiagnostic(d)}
-            />
+            {/* Eval Bar + Cedar Board Side-by-Side */}
+            <div className="flex items-stretch gap-2.5">
+              {analyzerEnabled && (
+                <EvalBar
+                  redAdvantageCp={analysis.redAdvantageCp}
+                  mateIn={analysis.mateIn}
+                  flipped={flipped}
+                  analyzing={analysis.analyzing}
+                  className="shrink-0"
+                />
+              )}
+
+              <div className="flex-1 min-w-0">
+                <XiangqiBoard
+                  gameState={gameState}
+                  skin={skin}
+                  interactive={
+                    gameState.status === 'playing' &&
+                    gameState.turn === playerColor &&
+                    !thinking
+                  }
+                  flipped={flipped}
+                  allowedSide={playerColor}
+                  lastMove={lastMove}
+                  arrows={engineArrows}
+                  onMove={handlePlayerMove}
+                  onIllegalMove={(d) => setDiagnostic(d)}
+                />
+              </div>
+            </div>
 
             {/* Board Utility Controls */}
             <div className="mt-3 flex flex-wrap items-center justify-between gap-2 px-1">
@@ -362,83 +420,137 @@ export default function PlayAIPage() {
                 </button>
               </div>
 
-              <button
-                type="button"
-                onClick={handleCopyFen}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#FBF8F1] hover:bg-[#ECE3D0] border border-[#D4C5AA] text-xs font-medium text-[#5A564E] cursor-pointer"
-              >
-                {copiedFen ? (
-                  <>
-                    <Check className="w-3.5 h-3.5 text-[#2F6F5E]" /> Copied FEN
-                  </>
-                ) : (
-                  <>
-                    <Copy className="w-3.5 h-3.5" /> Copy FEN
-                  </>
-                )}
-              </button>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowFenImport((v) => !v);
+                    setFenError(null);
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#FBF8F1] hover:bg-[#ECE3D0] border border-[#D4C5AA] text-xs font-medium text-[#5A564E] cursor-pointer"
+                >
+                  <Upload className="w-3.5 h-3.5" /> Load FEN
+                </button>
+                <button
+                  type="button"
+                  onClick={handleCopyFen}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#FBF8F1] hover:bg-[#ECE3D0] border border-[#D4C5AA] text-xs font-medium text-[#5A564E] cursor-pointer"
+                >
+                  {copiedFen ? (
+                    <>
+                      <Check className="w-3.5 h-3.5 text-[#2F6F5E]" /> Copied
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="w-3.5 h-3.5" /> Copy FEN
+                    </>
+                  )}
+                </button>
+              </div>
             </div>
+
+            {showFenImport && (
+              <form
+                onSubmit={handleLoadFen}
+                className="mt-3 scroll-card rounded-xl p-3 space-y-2"
+              >
+                <div className="text-[11px] font-semibold text-[#6B6458]">
+                  Paste any Xiangqi FEN (e.g. from r/xiangqi) to analyze with Fairy-Stockfish:
+                </div>
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    value={fenDraft}
+                    onChange={(e) => setFenDraft(e.target.value)}
+                    placeholder="rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR w - - 0 1"
+                    className="flex-1 min-w-0 px-3 py-1.5 rounded-lg bg-[#FBF8F1] border border-[#D4C5AA] text-xs font-mono text-[#1D242B]"
+                  />
+                  <button
+                    type="submit"
+                    className="px-3.5 py-1.5 rounded-lg bg-[#2F6F5E] hover:bg-[#215245] text-[#FBF8F1] text-xs font-semibold cursor-pointer shrink-0"
+                  >
+                    Analyze
+                  </button>
+                </div>
+                {fenError && <div className="text-xs text-[#B62E26]">{fenError}</div>}
+              </form>
+            )}
           </div>
         </div>
 
-        {/* RIGHT: Move History Scroll */}
-        <div className="lg:col-span-3 scroll-card rounded-2xl p-4 space-y-3 order-3">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#7A7469]">
-              Game Record (棋谱)
-            </span>
-            <span className="font-mono text-xs text-[#6B675E]">
-              {gameState.moveHistory.length} plies
-            </span>
-          </div>
+        {/* RIGHT: Grandmaster Fairy-Stockfish Analyzer + Move History */}
+        <div className="lg:col-span-4 space-y-4 order-3">
+          <GrandmasterPanel
+            enabled={analyzerEnabled}
+            onToggleEnabled={() => setAnalyzerEnabled((v) => !v)}
+            showArrow={showEngineArrow}
+            onToggleArrow={() => setShowEngineArrow((v) => !v)}
+            analysis={analysis}
+            selectedLineIdx={selectedLineIdx}
+            onSelectLine={(idx) => {
+              setSelectedLineIdx(idx);
+              setShowEngineArrow(true);
+            }}
+          />
 
-          {gameState.moveHistory.length === 0 ? (
-            <div className="py-10 text-center text-xs text-[#7A7469] space-y-1.5">
-              <Sparkles className="w-5 h-5 mx-auto text-[#C1913B]" />
-              <p>Make your opening move on the cedar board.</p>
+          <div className="scroll-card rounded-2xl p-4 space-y-3">
+            <div className="flex items-center justify-between">
+              <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#7A7469]">
+                Game Record (棋谱)
+              </span>
+              <span className="font-mono text-xs text-[#6B675E]">
+                {gameState.moveHistory.length} plies
+              </span>
             </div>
-          ) : (
-            <div className="max-h-[460px] overflow-y-auto space-y-1 pr-1">
-              {Array.from({
-                length: Math.ceil(gameState.moveHistory.length / 2),
-              }).map((_, pairIdx) => {
-                const redMove = gameState.moveHistory[pairIdx * 2];
-                const blackMove = gameState.moveHistory[pairIdx * 2 + 1];
-                return (
-                  <div
-                    key={pairIdx}
-                    className="grid grid-cols-12 items-center gap-1 text-xs py-1.5 px-2 rounded-lg odd:bg-[#F3EBDC]/65"
-                  >
-                    <span className="col-span-2 font-mono text-[11px] text-[#8A7D66]">
-                      {pairIdx + 1}.
-                    </span>
-                    <div className="col-span-5 flex items-center gap-1.5">
-                      <span className="font-hanzi font-semibold text-[#B62E26]">
-                        {redMove.hanziNotation}
+
+            {gameState.moveHistory.length === 0 ? (
+              <div className="py-6 text-center text-xs text-[#7A7469] space-y-1.5">
+                <Sparkles className="w-5 h-5 mx-auto text-[#C1913B]" />
+                <p>Make your opening move on the cedar board.</p>
+              </div>
+            ) : (
+              <div className="max-h-[300px] overflow-y-auto space-y-1 pr-1">
+                {Array.from({
+                  length: Math.ceil(gameState.moveHistory.length / 2),
+                }).map((_, pairIdx) => {
+                  const redMove = gameState.moveHistory[pairIdx * 2];
+                  const blackMove = gameState.moveHistory[pairIdx * 2 + 1];
+                  return (
+                    <div
+                      key={pairIdx}
+                      className="grid grid-cols-12 items-center gap-1 text-xs py-1.5 px-2 rounded-lg odd:bg-[#F3EBDC]/65"
+                    >
+                      <span className="col-span-2 font-mono text-[11px] text-[#8A7D66]">
+                        {pairIdx + 1}.
                       </span>
-                      <span className="font-mono text-[10px] text-[#7A7469]">
-                        {redMove.notation}
-                      </span>
+                      <div className="col-span-5 flex items-center gap-1.5">
+                        <span className="font-hanzi font-semibold text-[#B62E26]">
+                          {redMove.hanziNotation}
+                        </span>
+                        <span className="font-mono text-[10px] text-[#7A7469]">
+                          {redMove.notation}
+                        </span>
+                      </div>
+                      <div className="col-span-5 flex items-center gap-1.5">
+                        {blackMove ? (
+                          <>
+                            <span className="font-hanzi font-semibold text-[#1D242B]">
+                              {blackMove.hanziNotation}
+                            </span>
+                            <span className="font-mono text-[10px] text-[#7A7469]">
+                              {blackMove.notation}
+                            </span>
+                          </>
+                        ) : (
+                          <span className="text-[#AAA192]">…</span>
+                        )}
+                      </div>
                     </div>
-                    <div className="col-span-5 flex items-center gap-1.5">
-                      {blackMove ? (
-                        <>
-                          <span className="font-hanzi font-semibold text-[#1D242B]">
-                            {blackMove.hanziNotation}
-                          </span>
-                          <span className="font-mono text-[10px] text-[#7A7469]">
-                            {blackMove.notation}
-                          </span>
-                        </>
-                      ) : (
-                        <span className="text-[#AAA192]">…</span>
-                      )}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          )}
+                  );
+                })}
+              </div>
+            )}
+          </div>
         </div>
       </div>
     </div>

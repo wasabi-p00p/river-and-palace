@@ -5,10 +5,12 @@ import { motion, AnimatePresence } from 'framer-motion';
 import {
   AlertCircle,
   ArrowRight,
+  Calendar,
   CheckCircle2,
   Eye,
   Lightbulb,
   RotateCcw,
+  Shuffle,
   Sparkles,
   Target,
 } from 'lucide-react';
@@ -18,15 +20,19 @@ import {
   PuzzleTheme,
   XiangqiPuzzle,
 } from '@/data/puzzles';
-import { XiangqiBoard } from '@/components/board/XiangqiBoard';
+import { BoardArrow, XiangqiBoard } from '@/components/board/XiangqiBoard';
+import { EvalBar } from '@/components/analysis/EvalBar';
+import { GrandmasterPanel } from '@/components/analysis/GrandmasterPanel';
 import { useAppProgress } from '@/components/providers/AppProvider';
 import {
   applyIccsMove,
   applyMove,
+  boardToFen,
   parseFen,
   parseIccsMove,
 } from '@/lib/xiangqi/engine';
 import { GameState, IllegalMoveDiagnostic, Move, Square } from '@/lib/xiangqi/types';
+import { useGrandmasterAnalyzer } from '@/lib/engine/useGrandmasterAnalyzer';
 import { tabletopAudio } from '@/lib/audio';
 
 const DIFFICULTIES: Array<PuzzleDifficulty | 'All'> = [
@@ -36,12 +42,23 @@ const DIFFICULTIES: Array<PuzzleDifficulty | 'All'> = [
   'Advanced',
 ];
 
+function getDailyPuzzleIndex(): number {
+  const now = new Date();
+  const seed = now.getFullYear() * 10000 + (now.getMonth() + 1) * 100 + now.getDate();
+  return seed % CURATED_PUZZLES.length;
+}
+
 export default function PuzzleDojoPage() {
   const { progress, skin, solvePuzzle } = useAppProgress();
 
   const [difficultyFilter, setDifficultyFilter] = useState<PuzzleDifficulty | 'All'>('All');
   const [themeFilter, setThemeFilter] = useState<PuzzleTheme | 'All'>('All');
   const [selectedId, setSelectedId] = useState<string>(CURATED_PUZZLES[0].id);
+
+  // Optional Grandmaster Fairy-Stockfish Explorer (off by default so puzzles stay spoiler-free!)
+  const [analyzerEnabled, setAnalyzerEnabled] = useState(false);
+  const [showEngineArrow, setShowEngineArrow] = useState(false);
+  const [selectedLineIdx, setSelectedLineIdx] = useState(0);
 
   const filteredPuzzles = useMemo(() => {
     return CURATED_PUZZLES.filter((p) => {
@@ -59,6 +76,8 @@ export default function PuzzleDojoPage() {
     );
   }, [filteredPuzzles, selectedId]);
 
+  const dailyPuzzle = useMemo(() => CURATED_PUZZLES[getDailyPuzzleIndex()], []);
+
   const allThemes = useMemo(() => {
     return Array.from(new Set(CURATED_PUZZLES.map((p) => p.theme)));
   }, []);
@@ -71,6 +90,24 @@ export default function PuzzleDojoPage() {
   const [diagnostic, setDiagnostic] = useState<IllegalMoveDiagnostic | null>(null);
   const [awaitingReply, setAwaitingReply] = useState(false);
 
+  const currentFen = useMemo(
+    () =>
+      boardToFen(
+        gameState.board,
+        gameState.turn,
+        gameState.halfMoveClock,
+        gameState.fullMoveNumber
+      ),
+    [gameState]
+  );
+
+  const { analysis } = useGrandmasterAnalyzer({
+    enabled: analyzerEnabled,
+    fen: currentFen,
+    targetDepth: 14,
+    multiPv: 3,
+  });
+
   useEffect(() => {
     setGameState(parseFen(activePuzzle.fen));
     setStepIdx(0);
@@ -79,6 +116,7 @@ export default function PuzzleDojoPage() {
     setHintLevel(0);
     setDiagnostic(null);
     setAwaitingReply(false);
+    setSelectedLineIdx(0);
   }, [activePuzzle.id, activePuzzle.fen]);
 
   const handleReset = () => {
@@ -99,6 +137,14 @@ export default function PuzzleDojoPage() {
     return parsed ? [parsed.from, parsed.to] : [];
   }, [hintLevel, status, activePuzzle.solution, stepIdx]);
 
+  const engineArrows: BoardArrow[] = useMemo(() => {
+    if (!analyzerEnabled || !showEngineArrow || analysis.lines.length === 0) return [];
+    const chosen = analysis.lines[selectedLineIdx] ?? analysis.lines[0];
+    const firstMove = chosen?.pvMoves[0];
+    if (!firstMove) return [];
+    return [{ from: firstMove.from, to: firstMove.to, color: 'jade' }];
+  }, [analyzerEnabled, showEngineArrow, analysis.lines, selectedLineIdx]);
+
   const handleMove = (from: Square, to: Square, move: Move) => {
     if (status === 'solved' || awaitingReply) return;
     setDiagnostic(null);
@@ -110,7 +156,6 @@ export default function PuzzleDojoPage() {
       return;
     }
 
-    // Accept the move if it matches the solution OR delivers immediate checkmate on the final step!
     const isExactMatch = move.iccs === expectedIccs;
     const isImmediateMate = applied.state.status === 'red_wins';
 
@@ -137,7 +182,6 @@ export default function PuzzleDojoPage() {
     else if (applied.move.captured) tabletopAudio.play('capture');
     else tabletopAudio.play('move');
 
-    // Play the forced Black response automatically after a brief tabletop pause
     const replyIccs = activePuzzle.solution[nextStep];
     setAwaitingReply(true);
     setTimeout(() => {
@@ -160,6 +204,21 @@ export default function PuzzleDojoPage() {
     }
   };
 
+  const jumpToNextUnsolved = () => {
+    const unsolved = CURATED_PUZZLES.find((p) => !progress.solvedPuzzles.includes(p.id));
+    if (unsolved) {
+      setDifficultyFilter('All');
+      setThemeFilter('All');
+      setSelectedId(unsolved.id);
+    }
+  };
+
+  const jumpToDailyPuzzle = () => {
+    setDifficultyFilter('All');
+    setThemeFilter('All');
+    setSelectedId(dailyPuzzle.id);
+  };
+
   const diffBadge = (d: PuzzleDifficulty) => {
     if (d === 'Beginner') return 'bg-[#E3F0EB] text-[#215245] border-[#BBD8CD]';
     if (d === 'Intermediate') return 'bg-[#F5EBD6] text-[#8A5F1B] border-[#DFC797]';
@@ -169,18 +228,44 @@ export default function PuzzleDojoPage() {
   return (
     <div className="space-y-6">
       {/* Header & Filters */}
-      <div className="scroll-card rounded-2xl p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.15em] text-[#2F6F5E]">
-            <Target className="w-4 h-4" />
-            <span>Curated Tactical Dojo · r/xiangqi &amp; Shiqing Yaqu</span>
+      <div className="scroll-card rounded-2xl p-5 space-y-4">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div>
+            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.15em] text-[#2F6F5E]">
+              <Target className="w-4 h-4" />
+              <span>Curated Tactical Dojo · r/xiangqi, Shiqing Yaqu, Tangerine &amp; Plum Blossom</span>
+            </div>
+            <h1 className="font-editorial text-2xl sm:text-3xl font-semibold text-[#1D242B] mt-0.5">
+              50 Verified Killing Methods &amp; Tactical Puzzles
+            </h1>
           </div>
-          <h1 className="font-editorial text-2xl sm:text-3xl font-semibold text-[#1D242B] mt-0.5">
-            Basic Killing Methods &amp; Tactical Puzzles
-          </h1>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={jumpToDailyPuzzle}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#F5EBD6] hover:bg-[#EDE0C2] border border-[#DFC797] text-xs font-semibold text-[#7D5515] cursor-pointer transition-colors"
+            >
+              <Calendar className="w-3.5 h-3.5 text-[#B62E26]" />
+              <span>Daily #{String(dailyPuzzle.number).padStart(2, '0')}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={jumpToNextUnsolved}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FBF8F1] hover:bg-[#ECE3D0] border border-[#D4C5AA] text-xs font-semibold text-[#1D242B] cursor-pointer transition-colors"
+            >
+              <Shuffle className="w-3.5 h-3.5 text-[#2F6F5E]" />
+              <span>Next Unsolved</span>
+            </button>
+
+            <div className="px-3 py-1.5 rounded-xl bg-[#E3F0EB] border border-[#BBD8CD] text-xs font-semibold text-[#215245]">
+              {progress.solvedPuzzles.length} / {CURATED_PUZZLES.length} Solved
+            </div>
+          </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-[#E4D9C5]/80">
           <div className="flex bg-[#ECE3D0] p-0.5 rounded-xl border border-[#D9CEBA]">
             {DIFFICULTIES.map((d) => (
               <button
@@ -211,17 +296,13 @@ export default function PuzzleDojoPage() {
               </option>
             ))}
           </select>
-
-          <div className="px-3 py-1.5 rounded-xl bg-[#E3F0EB] border border-[#BBD8CD] text-xs font-semibold text-[#215245]">
-            {progress.solvedPuzzles.length} / {CURATED_PUZZLES.length} Solved
-          </div>
         </div>
       </div>
 
-      {/* 3-Column Dojo Workspace: Puzzle List | Board | Briefing & Hints */}
+      {/* 3-Column Dojo Workspace: Puzzle List | Board (+ Optional Eval Bar) | Briefing + Grandmaster Analyzer */}
       <div className="grid lg:grid-cols-12 gap-6 items-start">
         {/* LEFT: Compact Scrollable Puzzle Index */}
-        <div className="lg:col-span-3 scroll-card rounded-2xl p-3 max-h-[640px] overflow-y-auto space-y-1.5 order-3 lg:order-1">
+        <div className="lg:col-span-3 scroll-card rounded-2xl p-3 max-h-[680px] overflow-y-auto space-y-1.5 order-3 lg:order-1">
           <div className="px-2 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#7A7469] flex justify-between">
             <span>Puzzles ({filteredPuzzles.length})</span>
             <span>Status</span>
@@ -281,23 +362,34 @@ export default function PuzzleDojoPage() {
           })}
         </div>
 
-        {/* CENTER: Handcrafted Xiangqi Board */}
+        {/* CENTER: Optional Eval Bar + Handcrafted Xiangqi Board */}
         <div className="lg:col-span-5 flex flex-col items-center order-1 lg:order-2">
-          <div className="w-full max-w-[520px]">
-            <XiangqiBoard
-              gameState={gameState}
-              skin={skin}
-              interactive={status !== 'solved' && !awaitingReply}
-              allowedSide="red"
-              lastMove={lastMove}
-              hintSquares={hintSquares}
-              onMove={handleMove}
-              onIllegalMove={(diag) => setDiagnostic(diag)}
-            />
+          <div className="w-full max-w-[540px] flex items-stretch gap-2.5">
+            {analyzerEnabled && (
+              <EvalBar
+                redAdvantageCp={analysis.redAdvantageCp}
+                mateIn={analysis.mateIn}
+                analyzing={analysis.analyzing}
+                className="shrink-0"
+              />
+            )}
+            <div className="flex-1 min-w-0">
+              <XiangqiBoard
+                gameState={gameState}
+                skin={skin}
+                interactive={status !== 'solved' && !awaitingReply}
+                allowedSide="red"
+                lastMove={lastMove}
+                hintSquares={hintSquares}
+                arrows={engineArrows}
+                onMove={handleMove}
+                onIllegalMove={(diag) => setDiagnostic(diag)}
+              />
+            </div>
           </div>
         </div>
 
-        {/* RIGHT: Puzzle Brief, Progressive Hints & Debrief */}
+        {/* RIGHT: Puzzle Brief, Progressive Hints & Optional Grandmaster Analyzer */}
         <div className="lg:col-span-4 space-y-4 order-2 lg:order-3">
           <div className="scroll-card rounded-2xl p-5 sm:p-6 space-y-4">
             <div className="flex items-center justify-between gap-2">
@@ -439,6 +531,21 @@ export default function PuzzleDojoPage() {
               </div>
             )}
           </div>
+
+          {/* Optional Grandmaster Fairy-Stockfish Explorer */}
+          <GrandmasterPanel
+            enabled={analyzerEnabled}
+            onToggleEnabled={() => setAnalyzerEnabled((v) => !v)}
+            showArrow={showEngineArrow}
+            onToggleArrow={() => setShowEngineArrow((v) => !v)}
+            analysis={analysis}
+            selectedLineIdx={selectedLineIdx}
+            onSelectLine={(idx) => {
+              setSelectedLineIdx(idx);
+              setShowEngineArrow(true);
+            }}
+            compact
+          />
         </div>
       </div>
     </div>

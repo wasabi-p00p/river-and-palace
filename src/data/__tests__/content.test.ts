@@ -5,8 +5,8 @@ import { STRATEGY_LESSONS } from '../strategyLessons';
 import { applyIccsMove, parseFen } from '@/lib/xiangqi/engine';
 
 describe('Curated Content Verification (Puzzles, Story Chapters, Strategy Lessons)', () => {
-  it('has exactly 32 curated puzzles and every single solution leads to verified checkmate/win', () => {
-    expect(CURATED_PUZZLES.length).toBe(32);
+  it('has exactly 50 curated puzzles and every single solution leads to verified checkmate/win', () => {
+    expect(CURATED_PUZZLES.length).toBe(50);
     const failures: string[] = [];
 
     for (const puzzle of CURATED_PUZZLES) {

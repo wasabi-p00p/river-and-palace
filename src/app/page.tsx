@@ -64,7 +64,7 @@ export default function HomePage() {
       title: 'Puzzle Dojo',
       hanzi: '杀法道场',
       description:
-        '32 engine-verified tactical puzzles from r/xiangqi & classic manuals (Shiqing Yaqu) covering Iron Bolt, Horse-After-Cannon, Elbow Horse, and sacrifices.',
+        '50 engine-verified puzzles from r/xiangqi, Shiqing Yaqu, Secret in the Tangerine & Plum Blossom—plus on-demand Fairy-Stockfish WASM verification.',
       progressText: `${progress.solvedPuzzles.length} / ${CURATED_PUZZLES.length} solved`,
       pct: Math.round((progress.solvedPuzzles.length / CURATED_PUZZLES.length) * 100),
       icon: Target,
@@ -90,7 +90,7 @@ export default function HomePage() {
       title: 'Skirmish Table',
       hanzi: '手谈对弈',
       description:
-        'Play full Xiangqi matches against 4 calibrated AI personalities running locally in your browser—with an optional OnBoard-style live coach.',
+        'Play full Xiangqi matches against 4 calibrated AI personalities paired with a live OnBoard-style coach and Fairy-Stockfish WASM grandmaster analyzer.',
       progressText:
         progress.gamesPlayed > 0
           ? `${progress.gamesWon} won of ${progress.gamesPlayed} played`
@@ -146,7 +146,7 @@ export default function HomePage() {
                 className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#FBF8F1] hover:bg-[#ECE3D0] border border-[#C9B99D] text-[#1D242B] font-semibold text-sm transition-colors"
               >
                 <Target className="w-4 h-4 text-[#2F6F5E]" />
-                <span>Explore 32 Puzzles</span>
+                <span>Explore 50 Puzzles</span>
               </Link>
             </div>
 
@@ -157,12 +157,12 @@ export default function HomePage() {
                 <div className="text-xs text-[#6B675E]">Story Chapters</div>
               </div>
               <div>
-                <div className="font-editorial text-2xl font-semibold text-[#1D242B]">32</div>
+                <div className="font-editorial text-2xl font-semibold text-[#1D242B]">50</div>
                 <div className="text-xs text-[#6B675E]">Verified Puzzles</div>
               </div>
               <div>
-                <div className="font-editorial text-2xl font-semibold text-[#1D242B]">3</div>
-                <div className="text-xs text-[#6B675E]">Piece Skins</div>
+                <div className="font-editorial text-2xl font-semibold text-[#1D242B]">WASM</div>
+                <div className="text-xs text-[#6B675E]">GM Analyzer</div>
               </div>
             </div>
           </div>

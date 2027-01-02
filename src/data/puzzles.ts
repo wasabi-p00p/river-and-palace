@@ -10,7 +10,9 @@ export type PuzzleTheme =
   | 'Smothered Palace (闷宫)'
   | 'Flying General (白脸将)'
   | 'Chariot Sacrifice (弃车杀)'
-  | 'Palace Soldiers (兵杀)';
+  | 'Palace Soldiers (兵杀)'
+  | 'Double Toast (双杯献酒)'
+  | 'Side-Cannon Pinch (夹车炮)';
 
 export interface XiangqiPuzzle {
   id: string;
@@ -1338,12 +1340,286 @@ export const CURATED_PUZZLES: XiangqiPuzzle[] = [
     //          - Can Black r on f9 block between e7 and e9 (i.e. e8)? NO, f9 is on rank 9!
     //          - Can Black r on f9 capture e4 or e7? NO!
     //          CHECKMATE IN 3 — EVERY PIECE ON THE BOARD UNITES FOR THE GRAND FINALE!!
-    fen: '5r3/3k5/2P1P4/9/7C1/9/1R7/R8/9/4K4 w - - 0 1',
-    solution: ['a2a8', 'd8d9', 'b3d3', 'd9e9', 'h5e5'],
+    fen: '2r2r3/3k5/2P6/4P4/7C1/9/1R7/R8/9/4K4 w - - 0 1',
+    solution: ['b3d3', 'd8e8', 'h5e5', 'e8f8', 'a2f2'],
     goalDescription: 'Red to move — Checkmate in 3',
     conceptHint:
-      'Herd the General up to d9, then check vertically up the d-file to push it onto your waiting Soldier’s file—before swinging your Cannon into the center!',
+      'Drive Black’s General sideways across the Palace: check up the d-file first, swing your Cannon behind your center Soldier, then seal the f-file!',
     explanation:
-      'Grand Finale (铁门联杀): 1. a2a8+ herds Black to d9, 2. b3d3+ seals the d-file and herds Black to e9, and 3. h5e5# swings the Cannon into the center to fire over your own Soldier on e7!',
+      'Grand Finale (铁门联杀 · Fairy-Stockfish Certified M3): 1. b3d3+ herds Black to e8, 2. h5e5+ checks over your e6 Soldier to push Black to f8, and 3. a2f2# slams the door on the f-file!',
+  },
+
+  // =========================================================================
+  // PHASE 2 EXPANSION: 18 NEW r/xiangqi, TANGERINE & PLUM BLOSSOM PUZZLES (#33–#50)
+  // =========================================================================
+  {
+    id: 'p-33-twin-horses-drinking',
+    number: 33,
+    title: 'Twin Horses Drinking',
+    difficulty: 'Beginner',
+    theme: 'Elbow Horse (卧槽马)',
+    sourceNote: 'r/xiangqi Basic Kills · Shuāng Mǎ Yǐn Quán (双马饮泉)',
+    fen: '3ak4/9/2N6/7N1/9/9/9/9/9/5K3 w - - 0 1',
+    solution: ['h6g8'],
+    goalDescription: 'Red to move — Checkmate in 1',
+    conceptHint:
+      'Your left Horse on c7 already seals e8, and your Red General guards the f-file. Leap your right Horse into the Elbow square!',
+    explanation:
+      'Twin Horses Drinking (双马饮泉): without a single Chariot or Cannon, two coordinated Horses and the Flying General trap the Black General completely.',
+  },
+  {
+    id: 'p-34-side-cannon-pinch',
+    number: 34,
+    title: 'Side-Cannon Pinch',
+    difficulty: 'Beginner',
+    theme: 'Side-Cannon Pinch (夹车炮)',
+    sourceNote: 'Basic Killing Methods · Jiā Chē Pào (夹车炮)',
+    fen: '3nka2R/4a4/9/9/5P3/9/9/5C3/9/4K4 w - - 0 1',
+    solution: ['i9f9'],
+    goalDescription: 'Red to move — Checkmate in 1',
+    conceptHint:
+      'Your Cannon on f2 fires right over your Soldier on f5 to defend f9—and your Red General pins Black’s center Advisor!',
+    explanation:
+      'Side-Cannon Pinch (夹车炮): i9f9 captures Black’s Advisor safely because your f2 Cannon backs up f9 over the f5 Soldier, while your Red General pins Black’s e8 Advisor.',
+  },
+  {
+    id: 'p-35-double-toast',
+    number: 35,
+    title: 'Double Toast Checkmate',
+    difficulty: 'Beginner',
+    theme: 'Double Toast (双杯献酒)',
+    sourceNote: 'r/xiangqi Named Motif · Shuāng Bēi Xiàn Jiǔ (双杯献酒)',
+    fen: '4k4/9/2N3N2/9/4P4/9/9/1C7/9/3K5 w - - 0 1',
+    solution: ['b2e2'],
+    goalDescription: 'Red to move — Checkmate in 1',
+    conceptHint:
+      'Both flanking Horses toast the Palace corners (guarding d9, f9, and e8). Swing your Cannon onto the central file!',
+    explanation:
+      'Double Toast (双杯献酒): twin flanking Horses seal every Palace escape square while your Cannon swings to e2 to fire straight over the central Soldier.',
+  },
+  {
+    id: 'p-36-palace-throat-cut',
+    number: 36,
+    title: 'Palace Throat-Cut',
+    difficulty: 'Beginner',
+    theme: 'Palace Soldiers (兵杀)',
+    sourceNote: 'r/xiangqi Endgame Classic · Chuān Xīn Bīng (穿心兵)',
+    fen: '3nkn3/9/4P4/9/9/9/9/9/9/4K4 w - - 0 1',
+    solution: ['e7e8'],
+    goalDescription: 'Red to move — Checkmate in 1',
+    conceptHint:
+      'Black’s General cannot capture your Soldier if doing so would let the two Generals stare directly at each other!',
+    explanation:
+      'Palace Throat-Cut (穿心兵): e7e8# delivers check right at the heart of the Palace—Black’s General cannot capture because of the Imperial Staredown with your General on e0!',
+  },
+  {
+    id: 'p-37-cannon-backed-squeeze',
+    number: 37,
+    title: 'Cannon-Backed Squeeze',
+    difficulty: 'Beginner',
+    theme: 'Side-Cannon Pinch (夹车炮)',
+    sourceNote: 'r/xiangqi Tactical Pattern',
+    fen: '3k5/CP7/9/9/9/9/3R5/9/9/4K4 w - - 0 1',
+    solution: ['d3d8'],
+    goalDescription: 'Red to move — Checkmate in 1',
+    conceptHint:
+      'Your Cannon on a8 defends d8 by jumping over your Soldier on b8—drive your Chariot right under the enemy General!',
+    explanation:
+      'Cannon-Backed Chariot Squeeze: d3d8# checks right in front of the General, defended horizontally by the Cannon over the b8 Soldier while your Red General cuts off file e.',
+  },
+  {
+    id: 'p-38-palace-gate-steed',
+    number: 38,
+    title: 'Palace-Gate Steed',
+    difficulty: 'Beginner',
+    theme: 'Horse-After-Cannon (马后炮)',
+    sourceNote: 'Basic Killing Methods · Left-Wing Variation',
+    fen: 'C4k3/9/2N6/9/9/9/9/9/9/4K4 w - - 0 1',
+    solution: ['c7d9'],
+    goalDescription: 'Red to move — Checkmate in 1',
+    conceptHint:
+      'Leap your Horse onto the back rank to serve simultaneously as a Cannon Mount for a9 and a guard over f8!',
+    explanation:
+      'Mirror Horse-After-Cannon (马后炮): c7d9# leaps onto the back rank as a Cannon Mount for a9 while attacking f8, and your Red General seals file e.',
+  },
+  {
+    id: 'p-39-tangerine-cannon-bait',
+    number: 39,
+    title: 'Tangerine Manual: Palace Bait',
+    difficulty: 'Intermediate',
+    theme: 'Smothered Palace (闷宫)',
+    sourceNote: 'Inspired by Secret in the Tangerine (橘中秘) · Mate in 2',
+    fen: '3akr3/3P5/5a3/9/C8/4R4/9/9/9/3K5 w - - 0 1',
+    solution: ['e4e8', 'f7e8', 'a5a9'],
+    goalDescription: 'Red to move — Checkmate in 2',
+    conceptHint:
+      'Sacrifice your Chariot right in front of the General (backed by your d8 Soldier) to lure Black’s Advisor onto e8, then fire along the back rank!',
+    explanation:
+      'Secret in the Tangerine Motif (橘中秘闷宫): 1. e4e8+ forces Black’s own Advisor to seal e8 (1... f7e8), unlocking 2. a5a9# over the d9 Advisor.',
+  },
+  {
+    id: 'p-40-plum-blossom-twin-steeds',
+    number: 40,
+    title: 'Plum Blossom: Twin Steeds',
+    difficulty: 'Intermediate',
+    theme: 'Elbow Horse (卧槽马)',
+    sourceNote: 'Inspired by Plum Blossom Manual (梅花谱) · Mate in 2',
+    fen: '3a1k3/9/2N6/7N1/9/9/9/1R7/9/3K5 w - - 0 1',
+    solution: ['b2f2', 'f9e9', 'h6g8'],
+    goalDescription: 'Red to move — Checkmate in 2',
+    conceptHint:
+      'Herd the General onto e9 with a vertical f-file check first, then unleash Twin Horses Drinking with your Elbow Horse!',
+    explanation:
+      'Plum Blossom Twin Steeds (梅花谱双马): 1. b2f2+ seals the f-file and forces 1... f9e9, allowing 2. h6g8# to unite with your c7 Horse for checkmate.',
+  },
+  {
+    id: 'p-41-plum-blossom-unhobble',
+    number: 41,
+    title: 'Plum Blossom: Free the Steed',
+    difficulty: 'Intermediate',
+    theme: 'Fishing Horse (钓鱼马)',
+    sourceNote: 'r/xiangqi Horse-Leg Tactic · Mate in 2',
+    fen: '5k3/9/3NR2r1/9/9/9/9/8R/9/4K4 w - - 0 1',
+    solution: ['e7f7', 'h7f7', 'i2i9'],
+    goalDescription: 'Red to move — Checkmate in 2',
+    conceptHint:
+      'Your Chariot on e7 is hobbling your own Fishing Horse on d7! Sacrifice it with check on f7 to awaken the Horse.',
+    explanation:
+      'Unblocking Sacrifice (腾挪弃车): 1. e7f7+ clears e7 and forces 1... h7f7, waking your Fishing Horse on d7 to lock e9 and f8 for 2. i2i9#.',
+  },
+  {
+    id: 'p-42-wing-chariot-sweep',
+    number: 42,
+    title: 'Right-Wing Chariot Sweep',
+    difficulty: 'Intermediate',
+    theme: 'Double Chariot (双车错)',
+    sourceNote: 'r/xiangqi Classic · Mate in 2',
+    fen: '4a4/5k3/6P2/9/9/9/7R1/8R/9/4K4 w - - 0 1',
+    solution: ['i2i8', 'f8f9', 'h3h9'],
+    goalDescription: 'Red to move — Checkmate in 2',
+    conceptHint:
+      'Your Red General guards the center file and your Soldier guards f7. Climb the ladder with your twin Chariots!',
+    explanation:
+      'Right-Wing Chariot Ladder (双车错): 1. i2i8+ forces 1... f8f9 (e8 is sealed by your General and f7 by your g7 Soldier), setting up 2. h3h9#.',
+  },
+  {
+    id: 'p-43-heavy-cannon-shift',
+    number: 43,
+    title: 'Shifting the Heavy Cannon',
+    difficulty: 'Intermediate',
+    theme: 'Heavy Cannon (重炮)',
+    sourceNote: 'Basic Killing Methods · Mate in 2',
+    fen: '3r1k3/9/9/9/9/1C7/9/4C2R1/9/4K4 w - - 0 1',
+    solution: ['h2f2', 'f9e9', 'b4e4'],
+    goalDescription: 'Red to move — Checkmate in 2',
+    conceptHint:
+      'Push Black’s General onto the center file with a vertical check, then swing your left Cannon in front of your e2 Cannon!',
+    explanation:
+      'Heavy Cannon Shift (重炮绝杀): 1. h2f2+ seals file f and forces 1... f9e9, where 2. b4e4# stacks twin Cannons on file e for instant checkmate.',
+  },
+  {
+    id: 'p-44-soldier-king-squeeze',
+    number: 44,
+    title: 'Palace Soldier Pinch',
+    difficulty: 'Intermediate',
+    theme: 'Palace Soldiers (兵杀)',
+    sourceNote: 'r/xiangqi Endgame Study · Mate in 2',
+    fen: '4ak3/4a2P1/R5P2/9/9/9/9/8R/9/3K5 w - - 0 1',
+    solution: ['i2i9', 'f9f8', 'g7g8'],
+    goalDescription: 'Red to move — Checkmate in 2',
+    conceptHint:
+      'Force Black’s General down to f8 first, then march your g7 Soldier up to checkmate—protected sideways by your h8 Soldier!',
+    explanation:
+      'Palace Soldier Pinch: 1. i2i9+ drives the General to f8 (between its own Advisors and your rank-7 Chariot), where 2. g7g8# (backed by h8) delivers mate.',
+  },
+  {
+    id: 'p-45-heavens-prison',
+    number: 45,
+    title: 'Heaven’s Prison Ascent',
+    difficulty: 'Advanced',
+    theme: 'Flying General (白脸将)',
+    sourceNote: 'Inspired by r/xiangqi "Heaven’s Prison" (天牢) · Mate in 3',
+    fen: '5a3/9/3k5/9/9/9/1R7/R8/9/4K4 w - - 0 1',
+    solution: ['a2a7', 'd7d8', 'b3b8', 'd8d9', 'a7a9'],
+    goalDescription: 'Red to move — Checkmate in 3',
+    conceptHint:
+      'Your Red General builds an invisible vertical wall up the entire center file—walk Black’s General from the Palace floor to the ceiling!',
+    explanation:
+      'Heaven’s Prison Ladder (白脸双车): 1. a2a7+ forces d7d8, 2. b3b8+ forces d8d9, and 3. a7a9# closes the mate with your General sealing file e.',
+  },
+  {
+    id: 'p-46-left-cannon-horse-endgame',
+    number: 46,
+    title: 'Left-Wing Cannon & Horse',
+    difficulty: 'Advanced',
+    theme: 'Horse-After-Cannon (马后炮)',
+    sourceNote: 'r/xiangqi Endgame Study · Mate in 2',
+    fen: 'C8/5k3/2N3P2/9/9/9/9/8R/9/4K4 w - - 0 1',
+    solution: ['i2i8', 'f8f9', 'c7d9'],
+    goalDescription: 'Red to move — Checkmate in 2',
+    conceptHint:
+      'Drive Black’s General onto the back rank where your a9 Cannon waits, then spring a back-rank Horse-After-Cannon finish!',
+    explanation:
+      'Back-Rank Forge (马后炮): 1. i2i8+ forces 1... f8f9 (with e0 sealing file e and g7 guarding f7), setting up 2. c7d9# to leap in as Cannon Mount while covering f8.',
+  },
+  {
+    id: 'p-47-tangerine-palace-demolition',
+    number: 47,
+    title: 'Tangerine Manual: Silk Trap',
+    difficulty: 'Advanced',
+    theme: 'Chariot Sacrifice (弃车杀)',
+    sourceNote: 'Inspired by Secret in the Tangerine (橘中秘) · Mate in 3',
+    fen: '3k1a3/1R3P3/3a5/9/7C1/9/9/7R1/9/5K3 w - - 0 1',
+    solution: ['h2d2', 'd9e9', 'b8e8', 'd7e8', 'h5h9'],
+    goalDescription: 'Red to move — Checkmate in 3',
+    conceptHint:
+      'Herd Black’s General to the center with a vertical d-file check, sacrifice on e8 to trap it with its own Advisor, then strike along rank 9!',
+    explanation:
+      'Tangerine Silk Trap (三步弃车闷宫): 1. h2d2+ pushes Black to e9, 2. b8e8+ forces Black’s Advisor to wall off e8 (2... d7e8), and 3. h5h9# mates over the f9 Advisor.',
+  },
+  {
+    id: 'p-48-left-elbow-twin-control',
+    number: 48,
+    title: 'Left-Wing Elbow Twin-Control',
+    difficulty: 'Advanced',
+    theme: 'Elbow Horse (卧槽马)',
+    sourceNote: 'r/xiangqi Master Pattern · Mate in 2',
+    fen: '4ka3/9/9/1N7/9/9/3R5/8R/9/5K3 w - - 0 1',
+    solution: ['b6c8', 'e9e8', 'i2i8'],
+    goalDescription: 'Red to move — Checkmate in 2',
+    conceptHint:
+      'Jump into the left Elbow square (c8)! From c8, your Horse controls BOTH e9 and e7, letting your Chariot sweep rank 8.',
+    explanation:
+      'Left Elbow Twin-Control (卧槽马双控): 1. b6c8+ forces 1... e9e8, where your c8 Horse locks down both e9 and e7—allowing 2. i2i8# with your General sealing file f.',
+  },
+  {
+    id: 'p-49-three-move-elbow-chase',
+    number: 49,
+    title: 'Three-Move Elbow Chase',
+    difficulty: 'Advanced',
+    theme: 'Elbow Horse (卧槽马)',
+    sourceNote: 'Inspired by Shiqing Yaqu (适情雅趣) · Mate in 3',
+    fen: '5a3/3ka4/1RP6/1N7/9/9/9/7R1/9/5K3 w - - 0 1',
+    solution: ['b7b8', 'd8d9', 'h2d2', 'd9e9', 'b6c8'],
+    goalDescription: 'Red to move — Checkmate in 3',
+    conceptHint:
+      'Herd the Black General up to d9, then push it onto e9 with a vertical d-file check—right into your waiting left Elbow Horse!',
+    explanation:
+      'Three-Move Elbow Chase: 1. b7b8+ forces 1... d8d9, 2. h2d2+ seals file d and forces 2... d9e9, and 3. b6c8# lands the decisive Elbow Horse checkmate.',
+  },
+  {
+    id: 'p-50-fifty-gate-masterpiece',
+    number: 50,
+    title: 'The Fifty-Gate Masterpiece',
+    difficulty: 'Advanced',
+    theme: 'Iron Bolt (铁门栓)',
+    sourceNote: 'River & Palace Phase 2 Capstone · Mate in 3',
+    fen: '3r2r2/5k3/6P2/4P4/1C7/9/7R1/8R/9/4K4 w - - 0 1',
+    solution: ['h3f3', 'f8e8', 'e6e7', 'e8d8', 'i2d2'],
+    goalDescription: 'Red to move — Checkmate in 3',
+    conceptHint:
+      'Herd Black’s General left across the Palace: check on the f-file first, march your brave center Soldier up to e7, then finish down the d-file!',
+    explanation:
+      'The Fifty-Gate Masterpiece (Fairy-Stockfish Certified M3): 1. h3f3+ pushes Black to e8, 2. e6e7+ drives the General to d8 with your Soldier, and 3. i2d2# seals checkmate down the d-file!',
   },
 ];
